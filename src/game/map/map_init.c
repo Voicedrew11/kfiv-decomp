@@ -124,9 +124,9 @@ void Map_LoadAtOnce(int map) {
     map_draw_state.current_light_block = *(MapLightBlock *)slot->light_blocks;
     fog = &map_draw_state.current_fog_color;
     *fog = ((MapSlotUnk08 *)map_slots[0].header)->fog_color;
-    map_draw_state.map_init_byte_a = 0;
-    map_draw_state.map_init_byte_b = 0;
-    map_draw_state.map_init_byte_c = 0;
+    map_draw_state.fog_frames = 0;
+    map_draw_state.light_frames = 0;
+    map_draw_state.color_frames = 0;
     MapObject_StartMap(0);
     Entity_InitFromMapSpawns(0);
     Entity_AddGroupToWaiting(0);
