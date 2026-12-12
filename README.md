@@ -134,29 +134,29 @@ static page) and the table below; commit those with each batch of work.
 <!-- progress:start -->
 | | code | linked | functions | named | units linked |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| overall | 99.58% | 99.58% | 3837 / 3839 | 3838 / 3839 | 411 / 456 |
-| game | 99.53% | 99.53% | 2990 / 2991 | 2991 / 2991 | 207 / 250 |
+| overall | 100.00% | 100.00% | 3838 / 3839 | 3838 / 3839 | 412 / 456 |
+| game | 100.00% | 100.00% | 2991 / 2991 | 2991 / 2991 | 208 / 250 |
 | sce | 100.00% | 100.00% | 847 / 848 | 847 / 848 | 204 / 206 |
 
 | game readability | | |
 | --- | ---: | ---: |
-| structs recovered | 97.34% | 586 of 602 |
-| struct fields named | 99.40% | 3138 of 3157 |
-| padding fields | 618 | unused by game code |
-| field uses named | 99.99% | 59710 of 59717 |
-| globals named | 94.28% | 1385 of 1469 |
-| bit operations named | 99.94% | 3282 of 3284 |
+| structs recovered | 97.85% | 591 of 604 |
+| struct fields named | 99.49% | 3152 of 3168 |
+| padding fields | 622 | unused by game code |
+| field uses named | 99.99% | 59995 of 60002 |
+| globals named | 94.54% | 1385 of 1465 |
+| bit operations named | 99.94% | 3290 of 3292 |
 | function-pointer casts | 117 | left |
-| `// match:` comments | 803 | left |
+| `// match:` comments | 810 | left |
 | gotos | 14 | left |
 | multi-line comments | 1798 | left |
 | unkXX names in comments | 1 | left |
 | raw `case N:` labels | 141 | left |
 | raw state/mode values | 0 | left |
-| plain pointer casts | 601 | left |
+| plain pointer casts | 614 | left |
 | placeholder parameters | 0 | left |
 | raw float constants | 21 | left |
-| local declarations | 3 | left |
+| local declarations | 6 | left |
 |   of them in a header | 2 | left |
 <!-- progress:end -->
 
