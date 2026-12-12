@@ -1170,6 +1170,8 @@ typedef struct {
 } MapRecord;
 
 /* MapRecord.record_flags high word (0x3C), as MapRecordBounds, MapDrawRecord and AreaNode read it */
+#define MAP_RECORD_LATE              0x1         /* drawn by Map_DrawLateRecords */
+#define MAP_RECORD_UPDATE_FIRST      0x10000000  /* update the model even when culled */
 #define MAP_RECORD_HIDDEN            0x40000000  /* hidden: not collided with, not found by the box lookups (hide_record) */
 #define MAP_RECORD_BACKDROP          0x80000000  /* linked into backdrop_record_boxes, not record_boxes (Map_InsertRecordBySize) */
 #define MAP_RECORD_NOT_IN_BOX_LISTS  0x02000000  /* left out of the record box lists (Map_InsertRecordBySize) */

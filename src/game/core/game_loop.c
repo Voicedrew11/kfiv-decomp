@@ -57,11 +57,6 @@
 #include "core/play_time.h"
 #include "math/vu0.h"
 
-/* MapDrawState.mode: how the frame is drawn; 1 and 2 draw a second view first (map.h) */
-#define MAP_DRAW_PLAIN              0
-#define MAP_DRAW_MIRROR_FIRST       1       /* the mirrored view, then the picture */
-#define MAP_DRAW_OFFSCREEN_FIRST    2       /* the picture into the offscreen target, then the screen */
-
 /* GameLoop_SetCameraMatrices' mode: the world to screen matrix, plain or flipped about the mirror's height */
 #define CAMERA_MATRIX_PLAIN         0
 #define CAMERA_MATRIX_MIRROR        1

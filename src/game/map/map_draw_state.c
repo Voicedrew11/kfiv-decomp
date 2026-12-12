@@ -24,8 +24,8 @@ MapFogBlock current_fog_block = { { 0 } };
 MapLightBlockHalf current_light_block = { { 0 } };
 MapLightBlockHalf current_map_light_colors = { { 0 } };     /* its second half: the colours of the lights */
 
-/* 0x38A2F0 MapDrawState.pad140 */
-u8 map_draw_state_pad_140[0x140] = { 0 };
+/* 0x38A2F0 fog and light blocks at the start and end of the fades */
+MapDrawTransitions map_draw_transitions = { 0 };
 
 /* 0x38A430 MapDrawState.current_fog_color: the current map's fog colour */
 MapFogColor current_map_fog_color = { 0 };

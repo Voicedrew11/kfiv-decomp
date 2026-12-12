@@ -18,28 +18,26 @@ typedef struct {
 /* a map record with the doubleword of its flags (MapRecord.record_flags) as bit-fields */
 typedef struct {
     char pad00[0x38];
-    u64 pad38_0 : 27;
+    u64 pad38_0 : 26;
+    u64 in_view : 1;                /* linked into one of the two draw lists this frame */
     u64 map : 1;                    /* which of the two map slots it belongs to (Map_BuildModels) */
     u64 pad38_28 : 36;
 } MapRecordBits;
 
 #define MAP_RECORD_BITS(record) ((MapRecordBits *)(record))
 
-/* 16 bytes of a map's header; the first three are a colour */
+/* Four header colors copied together. The draw state reuses the middle two for the fade. */
 typedef struct {
     u8 red;                         /* 0x00 */
     u8 green;                       /* 0x01 */
     u8 blue;                        /* 0x02 */
     char pad03[0x01];
-    s32 unk04[3];                   /* 0x04 */
+    u8 fade_from[4];                /* 0x04 saved when the target changes */
+    u8 fade_to[4];                  /* 0x08 */
+    s32 pad0C;
 } MapFogColor;
 
-/* one of the 32 0x20-byte blocks MapSlot.fog_blocks points at; a model's ModelInstance.fog_block points at one */
-typedef struct {
-    u64 unk00[4];                   /* 0x00 */
-} MapFogBlock;
-
-/* a MapFogBlock block as the per-map set-up functions (MapSetup_RunForMap) fill it */
+/* Fog parameters filled in by the per-map setup functions. */
 typedef struct {
     f32 always_zero_a;              /* 0x00 float that fog setup always writes as 0.0 */
     f32 always_zero_b;              /* 0x04 float that fog setup always writes as 0.0 */
@@ -49,11 +47,36 @@ typedef struct {
     char pad18[0x08];
 } MapFogBlockValues;
 
-/* one of the 32 0x80-byte blocks MapSlot.light_blocks points at, as whole doublewords (see MapSlotUnk10
-   in entity/entity.h); a model's ModelInstance.light_block points at one */
 typedef struct {
-    u64 unk00[16];                  /* 0x00 */
+    u8 red;
+    u8 green;
+    u8 blue;
+} MapFogRgb;
+
+/* One of the 32 blocks in MapSlot.fog_blocks. The GS fog word is blended one byte at a time. */
+typedef union {
+    u64 words[4];
+    MapFogBlockValues values;
+    struct {
+        char pad00[0x10];
+        MapFogRgb rgb;
+    } color;
+} MapFogBlock;
+
+/* Each light block holds a direction matrix and four colors. The last color is ambient. */
+typedef union {
+    u64 words[16];
+    struct {
+        f32 directions[4][4];
+        f32 colors[4][4];
+    } matrix;
 } MapLightBlock;
+
+#define MAP_DRAW_BLOCKS 32
+
+typedef struct {
+    MapLightBlock blocks[MAP_DRAW_BLOCKS];
+} MapLightRow;
 
 /* the first half of such a block: what the held item's models are lit by (held_item_light_blocks, Player_UpdateArmModels) */
 typedef struct {
@@ -80,6 +103,27 @@ typedef struct {
     f32 mirror_height;              /* 0x60 the mirrored view is flipped about this height */
 } MapDrawStateMirror;
 
+#define MAP_DRAW_PLAIN              0
+#define MAP_DRAW_MIRROR_FIRST       1       /* the mirrored view, then the picture */
+#define MAP_DRAW_OFFSCREEN_FIRST    2       /* the picture into the offscreen target, then the screen */
+
+/* MapDrawState.draw_flags when building the draw lists. */
+typedef struct {
+    char pad00[0x60];
+    f32 mirror_height;              /* 0x60 */
+    u8 mode;                        /* 0x64 MAP_DRAW_* for the first visible mirror or rippled surface */
+} MapDrawView;
+
+#define MAP_DRAW_VIEW ((MapDrawView *)&map_draw_state)
+
+/* Start and target values for the fades, with offsets in MapDrawState. */
+typedef struct {
+    MapFogBlock fog_from;           /* 0x140 */
+    MapFogBlock fog_to;             /* 0x160 */
+    MapLightBlock lights_from;      /* 0x180 */
+    MapLightBlock lights_to;        /* 0x200 */
+} MapDrawTransitions;
+
 /* map_draw_state: what the maps are drawn with */
 typedef struct {
     char pad00[0x60];
@@ -93,16 +137,16 @@ typedef struct {
     s64 screen_fill_blend;          /* 0x80 the GS ALPHA register GsDraw_FillScreen is handed */
     s32 previous_frame_alpha;       /* 0x88 alpha Game_BlendPreviousFrame blends the last frame with */
     char pad8C[0x0E];
-    u8 map_init_byte_a;             /* 0x9A byte zeroed on map init */
-    u8 map_init_byte_b;             /* 0x9B byte zeroed on map init */
-    u8 map_init_byte_c;             /* 0x9C byte zeroed on map init */
+    u8 fog_frames;                  /* 0x9A frames left in the fog block transition */
+    u8 light_frames;                /* 0x9B frames left in the lighting transition */
+    u8 color_frames;                /* 0x9C frames left in the fog color transition */
     char pad9D[0x03];
-    MapFogBlock current_fog_block; /* 0xA0 the current map's first fog block */
-    MapLightBlock current_light_block; /* 0xC0 the current map's first light block */
-    char pad140[0x140];
-    MapFogColor current_fog_color;  /* 0x280 the current map's fog colour */
-    MapFogBlock fog_blocks[2][0x20]; /* 0x290 each map slot's blocks */
-    MapLightBlock light_blocks[2][0x20]; /* 0xA90 each map slot's blocks */
+    MapFogBlock current_fog_block;  /* 0xA0 */
+    MapLightBlock current_light_block; /* 0xC0 */
+    MapDrawTransitions transitions; /* 0x140 */
+    MapFogColor current_fog_color;  /* 0x280 */
+    MapFogBlock fog_blocks[2][MAP_DRAW_BLOCKS]; /* 0x290 each map slot's blocks */
+    MapLightBlock light_blocks[2][MAP_DRAW_BLOCKS]; /* 0xA90 each map slot's blocks */
     f32 screen_tint_amount;         /* 0x2A90 0 to 0.25: rises while PlayerState.light_spell_timer or PlayerState.ring_of_sight_active is set (Player_UpdateScreenTints) */
     f32 screen_tint_amount_copy;    /* 0x2A94 copy of screen_tint_amount */
     f32 screen_tint_amount_copy2;   /* 0x2A98 copy of screen_tint_amount */
@@ -231,9 +275,13 @@ typedef struct {
     u16 record_count;               /* 0x3C how many MapSlot.records there are */
     char pad3E[0x06];
     u16 item_count;                 /* 0x44 how many fixed items (MapItemDef) the map has */
-    char pad46[0x2A];
+    char pad46[0x0A];
+    u8 fog_colors[4][4];            /* 0x50 selected by bits 24 and 25 of the record */
+    char pad60[0x10];
     s8 file_index;                  /* 0x70 passed to sprintf as the file-name index */
     u8 light_block;                 /* 0x71 which block of MapDrawState.light_blocks the items lying in the map are drawn with */
+    char pad72[0x0A];
+    f32 draw_distance;              /* 0x7C positive values enable distance culling */
 } MapHeader;
 
 /* one 0x60-byte entry of map_slots, indexed by the current map/slot current_map_slot */
@@ -269,17 +317,20 @@ typedef struct MapSlot {
 #define MAP_TAG_LOWER_MINES                      0x09
 #define MAP_TAG_ARMORY                           0x0B
 #define MAP_TAG_ANCIENT_CITY_EXTERIOR            0x0C
+#define MAP_TAG_HOLY_FOREST                      0x0D
 #define MAP_TAG_ANCIENT_CITY_L3_WEST             0x0F
 #define MAP_TAG_SOUTH_CLIFFS                     0x10
 #define MAP_TAG_FORGE_017                        0x11
 #define MAP_TAG_FORGE_018                        0x12
 #define MAP_TAG_FORGE_019                        0x13
 #define MAP_TAG_EARTH_FOLKS_VILLAGE              0x14
+#define MAP_TAG_OCEAN_FORTRESS                   0x15
 #define MAP_TAG_CAVERN_OF_LAVA                   0x18
 #define MAP_TAG_FIRE_LORDS_DOMAIN                0x19
 #define MAP_TAG_CLIFF_PASSAGE                    0x1A
 #define MAP_TAG_OCEAN_SHORE                      0x1B
 #define MAP_TAG_UNDERGROUND_CANAL                0x1D
+#define MAP_TAG_PASSAGE_OF_LIGHT                 0x1E
 #define MAP_TAG_NORTH_CLIFFS                     0x1F
 #define MAP_TAG_GUARDIANS_ROOM                   0x23
 #define MAP_TAG_DARK_SANCTUARY                   0x26

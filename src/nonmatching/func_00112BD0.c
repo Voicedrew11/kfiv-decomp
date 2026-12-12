@@ -1,11 +1,11 @@
-/* Map_UpdateDrawState (0x15C4 bytes, 1393 instructions): NOT MATCHED. This file is not built.
+/* Historical draft of Map_UpdateDrawState. The matching version is in src/game/map/map_update_draw_state.c.
+ * The notes below describe the old draft and its search fixtures. This file is not built.
  *
  * The per-frame map draw-state update, called once per frame from the main loop: fades the fog block and the light
  * block towards those of the map record the player stands on (30 frames), culls the map records and builds the
  * draw lists.
  *
- * It lives outside src/game because carve.py compiles and places everything under src/game, and this does not match:
- * the ROM is built from the function's assembly. Compiled with the game's flags (-O2 -G 8) it gives 1393 instructions
+ * With the headers of the time and the game's flags (-O2 -G 8) this draft gave 1393 instructions
  * of which 31 differ from retail, all in one basic block, the fog blend at 0x1131DC-0x1132E0 (search "fog blend"
  * below). Code outside that block, the jump table and the three float literals (1.3f, 0.9604f, 0.3978f) equal retail.
  *

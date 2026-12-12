@@ -89,6 +89,7 @@ int Wobble_ModelUsesTextures(ModelInstance *model, int first, int last);
 void Wobble_ResetOscillators(void);
 void Wobble_StepOscillators(void);
 void Wobble_BuildWaveUvs(ModelInstance *model, u32 *alloc);
+void Wobble_ApplyWaveUvs(ModelInstance *model);
 
 /* data still in asm */
 extern const float wobble_phase_step;  /* 2 pi / 30: a full turn of the base phase takes 30 steps */

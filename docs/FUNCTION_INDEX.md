@@ -5,7 +5,7 @@ What each game function does and, where one was proposed, a candidate name. It i
 Compiled from the working reports the matching agents wrote for #40 and its leftovers (the "source" column gives the list each report belonged to; the reports themselves are not in the repository) and, where no report describes a function, from the comment above its definition in `src/game` (source "src comment", or the module file name). The rows were sampled against the reports, not proofread one by one. Functions matched in #30, #33 and #35 mostly have no description yet, because those rounds did not record one. Candidate names are proposals from the reports (or the SDK sample / the game's own debug strings); names marked "repo name" are the ones already in `config/symbol_addrs.txt`.
 
 - Functions indexed: 2702 (2639 in our ranges 0x100000-0x18FFFF, 0x1A0000-0x1EFFFF, 0x200000-0x21FEE0; 63 outside them that a report describes)
-- With a candidate name: 621
+- With a candidate name: 622
 - With a description: 1612; in our ranges without one: 1090
 
 ## Global data the reports identified
@@ -247,7 +247,7 @@ Compiled from the working reports the matching agents wrote for #40 and its left
 | 001127F8 |  |  |  |
 | 001128E0 |  |  |  |
 | 00112948 |  | Loads a map into slot 0 in one go, sets everything in it up and makes it the current map. | src comment |
-| 00112BD0 |  | (unmatched) | f2 |
+| 00112BD0 | Map_UpdateDrawState | Fades fog and lighting toward the player’s map record and builds both lists of visible records. | map_update_draw_state.c |
 | 00114198 |  | Draws the first list of records of both map slots. mode 0 draws every record, the others only some; below 2 the screen is cleared first. | src comment |
 | 00114528 |  | Draws the second list of records of both map slots, switching z writes on and off as the records ask. mode 0 draws every record, the others only some; below 2 the screen is cleared first. | src comment |
 | 00114840 | Map_LayOutSlot | Lays out map slot &D_0038CD20[map] for a loaded map file: clears the slot's objects and entities, points the slot at the parts of the file, shares out the slot's working memory, relocates two words of the block at header+unk28. | o2 |
